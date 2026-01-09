@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.shake_list.data.model.Category
 import com.example.shake_list.data.model.Task
 import com.example.shake_list.data.repository.TaskRepository
+import com.example.shake_list.preferences.ShakePreferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -13,6 +14,7 @@ import kotlinx.coroutines.launch
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository = TaskRepository(application)
+    private val shakePreferences = ShakePreferences(application)
 
     // -----------------------
     // STATE FLOWS
@@ -28,6 +30,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _currentCategoryId = MutableStateFlow<Int?>(null)
     val currentCategoryId = _currentCategoryId
+
+    private val _shakeThreshold = MutableStateFlow(shakePreferences.getShakeThreshold())
+    val shakeThreshold: StateFlow<Float> = _shakeThreshold
 
     // -----------------------
     // CATEGORY FUNCTIONS
@@ -98,5 +103,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _currentCategoryId.value = id
     }
 
+    // -----------------------
+    // SHAKE PREFERENCES
+    // -----------------------
+    fun setShakeThreshold(threshold: Float) {
+        shakePreferences.setShakeThreshold(threshold)
+        _shakeThreshold.value = threshold
+    }
 }
-

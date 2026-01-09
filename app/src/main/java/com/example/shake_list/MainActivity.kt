@@ -7,94 +7,22 @@ import android.hardware.SensorManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.shake_list.view.screens.CategoryScreen
-import com.example.shake_list.viewmodel.MainViewModel
-import com.example.shake_list.view.screens.TaskScreen
-
-import androidx.compose.runtime.*
-import androidx.compose.material3.*
-import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.*
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.platform.LocalContext
-import androidx.room.Room
-import com.example.shake_list.data.db.AppDatabase
-import com.example.shake_list.data.model.Category
-import com.example.shake_list.data.repository.CategoryRepository
 import com.example.shake_list.view.screens.CategorySelectionScreen
 import com.example.shake_list.view.screens.HomeScreen
+import com.example.shake_list.view.screens.OptionsScreen
 import com.example.shake_list.view.screens.ShuffleTaskScreen
-import com.example.shake_list.viewmodel.CategoryViewModel
-import com.example.shake_list.viewmodel.CategoryViewModelFactory
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-
-
-
-//class MainActivity : ComponentActivity() {
-//    override fun onCreate(savedInstanceState: Bundle?) {
-//        super.onCreate(savedInstanceState)
-//        setContent {
-//            val context = LocalContext.current
-//            val db = Room.databaseBuilder(
-//                context,
-//                AppDatabase::class.java,
-//                "shake_list.db"
-//            ).build()
-//
-//            val categoryRepository = CategoryRepository(db.categoryDao())
-//            val viewModel: CategoryViewModel = viewModel(
-//                factory = CategoryViewModelFactory(categoryRepository)
-//            )
-//            CategoryScreen()
-//            //TaskScreen()
-//        }
-//    }
-//}
-
-//class MainActivity : ComponentActivity() {
-//    override fun onCreate(savedInstanceState: Bundle?) {
-//        super.onCreate(savedInstanceState)
-//        setContent {
-//            MaterialTheme {
-//                AppNavHost()
-//            }
-//        }
-//    }
-//}
-//
-//@Composable
-//fun AppNavHost() {
-//    val navController = rememberNavController()
-//    val viewModel: MainViewModel = viewModel()
-//
-//    NavHost(navController = navController, startDestination = "categories") {
-//
-//        composable("categories") {
-//            CategoryScreen(
-//                viewModel = viewModel,
-//                onCategoryClick = { categoryId: Int -> // <-- jawnie określ typ
-//                    navController.navigate("tasks/$categoryId")
-//                }
-//            )
-//        }
-//
-//        composable("tasks/{categoryId}") { backStackEntry ->
-//            val categoryId = backStackEntry.arguments?.getString("categoryId")?.toInt() ?: 0
-//            TaskScreen(
-//                viewModel = viewModel,
-//                selectedCategoryId = categoryId
-//            )
-//        }
-//    }
-//
-//}
-
+import com.example.shake_list.view.screens.TaskScreen
+import com.example.shake_list.viewmodel.MainViewModel
 
 class MainActivity : ComponentActivity(), SensorEventListener {
 
@@ -102,8 +30,10 @@ class MainActivity : ComponentActivity(), SensorEventListener {
     private var accelerometer: Sensor? = null
 
     // Reaktywne "wstrząśnięcie", przekazywane do Compose
-    private val _shakeTrigger = mutableStateOf(0)
-    val shakeTrigger: State<Int> get() = _shakeTrigger
+    private var _shakeTrigger by mutableIntStateOf(0)
+    private val shakeTrigger: Int get() = _shakeTrigger
+
+    private lateinit var viewModel: MainViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -111,10 +41,10 @@ class MainActivity : ComponentActivity(), SensorEventListener {
         // --- SENSOR SETUP ---
         sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
         accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+        viewModel = ViewModelProvider(this)[MainViewModel::class.java]
 
         setContent {
             val navController = rememberNavController()
-            val viewModel: MainViewModel = viewModel()
 
             NavHost(navController = navController, startDestination = "home") {
 
@@ -123,10 +53,16 @@ class MainActivity : ComponentActivity(), SensorEventListener {
                     HomeScreen(navController = navController)
                 }
 
+                // EKRAN OPCJI
+                composable("options") {
+                    OptionsScreen(navController = navController, viewModel = viewModel)
+                }
+
                 // ZARZĄDZANIE KATEGORIAMI
                 composable("categories") {
                     CategoryScreen(
                         viewModel = viewModel,
+                        navController = navController, // Musisz to dopisać tutaj
                         onCategoryClick = { categoryId ->
                             navController.navigate("tasks/$categoryId")
                         }
@@ -139,7 +75,8 @@ class MainActivity : ComponentActivity(), SensorEventListener {
                         viewModel = viewModel,
                         onCategoryClick = { categoryId ->
                             navController.navigate("shuffle/$categoryId")
-                        }
+                        },
+                        navController = navController
                     )
                 }
 
@@ -148,7 +85,8 @@ class MainActivity : ComponentActivity(), SensorEventListener {
                     val categoryId = entry.arguments?.getString("categoryId")?.toIntOrNull() ?: 0
                     TaskScreen(
                         viewModel = viewModel,
-                        selectedCategoryId = categoryId
+                        selectedCategoryId = categoryId,
+                        navController = navController
                     )
                 }
 
@@ -159,7 +97,8 @@ class MainActivity : ComponentActivity(), SensorEventListener {
                     ShuffleTaskScreen(
                         viewModel = viewModel,
                         categoryId = categoryId,
-                        shakeTrigger = shakeTrigger.value
+                        shakeTrigger = shakeTrigger,
+                        navController = navController
                     )
                 }
             }
@@ -201,8 +140,8 @@ class MainActivity : ComponentActivity(), SensorEventListener {
         val delta = currentAcceleration - lastAcceleration
         shake = shake * 0.9f + delta
 
-        if (shake > 12) {            // ★ TUTAJ PRÓG WSTRZĄSU
-            _shakeTrigger.value += 1 // inkrementacja powoduje reakcję Compose
+        if (shake > viewModel.shakeThreshold.value) {            // ★ TUTAJ PRÓG WSTRZĄSU
+            _shakeTrigger += 1 // inkrementacja powoduje reakcję Compose
         }
     }
 
