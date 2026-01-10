@@ -1,1 +1,30 @@
-/build
+# --- IntelliJ / Android Studio ---
+.idea/
+*.iml
+
+# --- Gradle ---
+.gradle/
+**/build/
+build/
+
+# --- Local Android SDK config (do not commit) ---
+local.properties
+
+# --- APK / App Bundles ---
+*.apk
+*.aab
+
+# --- Generated / transient ---
+captures/
+.externalNativeBuild/
+.cxx/
+out/
+bin/
+gen/
+
+# --- Logs ---
+*.log
+
+# --- OS files ---
+.DS_Store
+Thumbs.db

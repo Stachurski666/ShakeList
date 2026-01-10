@@ -10,14 +10,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.shake_list.viewmodel.MainViewModel
 import androidx.navigation.NavController
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategorySelectionScreen(
-    viewModel: MainViewModel = viewModel(),
+    viewModel: MainViewModel,
     onCategoryClick: (categoryId: Int) -> Unit,
     navController: NavController
 ) {
@@ -35,35 +34,37 @@ fun CategorySelectionScreen(
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Cofnij"
+                            contentDescription = "Wstecz"
                         )
                     }
                 }
             )
         }
-    ) { paddingValues ->
+    ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
+                .padding(padding)
                 .padding(16.dp)
         ) {
-
-            LazyColumn {
-                items(categories) { category ->
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp)
-                            .clickable {
-                                onCategoryClick(category.id) // <- wywołanie parametru
-                            }
-                    ) {
-                        Text(
-                            text = category.name,
-                            modifier = Modifier.padding(16.dp),
-                            style = MaterialTheme.typography.bodyLarge
-                        )
+            if (categories.isEmpty()) {
+                Text("Brak kategorii. Dodaj kategorię, aby móc losować zadania.")
+            } else {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(categories) { category ->
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    onCategoryClick(category.id)
+                                }
+                        ) {
+                            Text(
+                                text = category.name,
+                                modifier = Modifier.padding(16.dp),
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                        }
                     }
                 }
             }
