@@ -2,19 +2,36 @@ package com.example.shake_list.data.db
 
 import android.content.Context
 import androidx.room.Room
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 object DatabaseModule {
+
+    private const val DB_NAME = "app_database"
+
+    // Migracja: dodajemy kolumnę doneAt do tabeli tasks
+    private val MIGRATION_1_2 = object : Migration(1, 2) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            // doneAt: Long? => INTEGER, NULL allowed
+            db.execSQL("ALTER TABLE tasks ADD COLUMN doneAt INTEGER")
+        }
+    }
 
     @Volatile
     private var INSTANCE: AppDatabase? = null
 
     fun getDatabase(context: Context): AppDatabase {
         return INSTANCE ?: synchronized(this) {
-            Room.databaseBuilder(
+            val instance = Room.databaseBuilder(
                 context.applicationContext,
                 AppDatabase::class.java,
-                "shake_list_db"
-            ).build().also { INSTANCE = it }
+                DB_NAME
+            )
+                .addMigrations(MIGRATION_1_2)
+                .build()
+
+            INSTANCE = instance
+            instance
         }
     }
 }

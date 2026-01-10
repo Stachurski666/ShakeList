@@ -1,38 +1,47 @@
 package com.example.shake_list.shake
 
-
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
-import android.hardware.SensorManager
 import kotlin.math.sqrt
 
 class ShakeDetector(
+    private val thresholdProvider: () -> Float,
+    private val cooldownMs: Long = 800L,
     private val onShake: () -> Unit
 ) : SensorEventListener {
 
-    private var shakeThreshold = 12f   // czułość (10–15 to dobry zakres)
+    private var lastAcceleration = 0f
+    private var currentAcceleration = 0f
+    private var shake = 0f
+
     private var lastShakeTime = 0L
 
-    override fun onSensorChanged(event: SensorEvent?) {
-        if (event?.sensor?.type != Sensor.TYPE_ACCELEROMETER) return
+    override fun onSensorChanged(event: SensorEvent) {
+        if (event.sensor.type != Sensor.TYPE_ACCELEROMETER) return
 
         val x = event.values[0]
         val y = event.values[1]
         val z = event.values[2]
 
-        val acceleration = sqrt(x * x + y * y + z * z) - SensorManager.GRAVITY_EARTH
+        lastAcceleration = currentAcceleration
+        currentAcceleration = sqrt((x * x + y * y + z * z).toDouble()).toFloat()
 
-        if (acceleration > shakeThreshold) {
+        val delta = currentAcceleration - lastAcceleration
+        shake = shake * 0.9f + delta
+
+        val threshold = thresholdProvider().coerceAtLeast(0f)
+
+        if (shake > threshold) {
             val now = System.currentTimeMillis()
-
-            // anty-spam (co 800 ms max)
-            if (now - lastShakeTime > 800) {
+            if (now - lastShakeTime > cooldownMs) {
                 lastShakeTime = now
                 onShake()
             }
         }
     }
 
-    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
+        // no-op
+    }
 }

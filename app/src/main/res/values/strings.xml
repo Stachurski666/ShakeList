@@ -1,3 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Shake_list</string>
+    <!-- App -->
+    <string name="app_name">Shake List</string>
+
+    <!-- Common -->
+    <string name="back">Wstecz</string>
+    <string name="add">Dodaj</string>
+    <string name="cancel">Anuluj</string>
+    <string name="delete">Usuń</string>
+    <string name="undo">Cofnij</string>
+    <string name="done_label">Wykonane</string>
+
+    <!-- Home -->
+    <string name="home_title">Shake List</string>
+    <string name="home_manage_categories">Zarządzaj kategoriami i zadaniami</string>
+    <string name="home_shuffle_from_category">Losuj zadanie z kategorii</string>
+
+    <!-- Options -->
+    <string name="options_title">Opcje</string>
+    <string name="options_shake_sensitivity_title">Czułość potrząśnięcia</string>
+    <string name="options_shake_threshold">Próg: %1$s</string>
+    <string name="options_shake_hint">Im mniejszy próg, tym łatwiej wykryć potrząśnięcie.</string>
+
+    <string name="options_language_title">Język aplikacji</string>
+    <string name="options_language_polish">Polski</string>
+    <string name="options_language_english">English</string>
+
+    <!-- Categories -->
+    <string name="categories_title">Kategorie</string>
+    <string name="categories_new_label">Nowa kategoria</string>
+    <string name="categories_empty">Brak kategorii. Dodaj pierwszą kategorię.</string>
+    <string name="categories_name_empty_error">Nazwa kategorii nie może być pusta</string>
+
+    <string name="categories_delete_title">Usunąć kategorię?</string>
+    <string name="categories_delete_text">Ta operacja usunie kategorię. Zadania w tej kategorii mogą zostać usunięte.</string>
+
+    <!-- Tasks -->
+    <string name="tasks_title">Zadania</string>
+    <string name="tasks_new_label">Nowe zadanie</string>
+    <string name="tasks_empty">Brak zadań w tej kategorii. Dodaj pierwsze zadanie.</string>
+    <string name="tasks_content_empty_error">Treść zadania nie może być pusta</string>
+
+    <string name="tasks_restore_all">Przywróć wszystkie</string>
+    <string name="tasks_restored_all">Przywrócono wszystkie zadania</string>
+    <string name="tasks_restored_one">Przywrócono zadanie</string>
+    <string name="tasks_deleted">Usunięto zadanie</string>
+
+    <string name="cd_restore_task">Przywróć zadanie</string>
+    <string name="cd_delete_task">Usuń zadanie</string>
+
+    <!-- Shuffle -->
+    <string name="shuffle_title">Losowanie</string>
+    <string name="shuffle_no_active">Brak aktywnych zadań do wylosowania w tej kategorii.</string>
+    <string name="shuffle_try_again">Spróbuj ponownie</string>
+    <string name="shuffle_again">Losuj ponownie</string>
+    <string name="shuffle_done">Zrobione!</string>
+    <string name="shuffle_hint">Potrząśnij telefonem, aby wylosować kolejne zadanie.</string>
+    <string name="select_category_title">Wybierz kategorię</string>
+    <string name="select_category_empty">Brak kategorii. Dodaj kategorię, aby móc losować zadania.</string>
+    <!-- Notifications -->
+    <string name="options_notifications_title">Powiadomienia</string>
+    <string name="options_notifications_daily_toggle">Codzienne przypomnienie</string>
+    <string name="options_notifications_daily_desc">Powiadomienie zostanie wysłane tylko wtedy, gdy dziś nie wykonano żadnego zadania.</string>
+    <string name="options_notifications_time_label">Godzina</string>
+    <string name="options_notifications_pick_time">Wybierz godzinę</string>
+    <string name="options_notifications_time_format">%1$02d:%2$02d</string>
+    <string name="notif_channel_name">Przypomnienia</string>
+    <string name="notif_channel_desc">Powiadomienia o braku wykonanych zadań</string>
+    <string name="notif_title">Shake List</string>
+    <string name="notif_text">Dziś jeszcze nie wykonałeś żadnego zadania. Potrząśnij i wylosuj jedno!</string>
+    <string name="categories_duplicate_error">Taka kategoria już istnieje</string>
+
 </resources>

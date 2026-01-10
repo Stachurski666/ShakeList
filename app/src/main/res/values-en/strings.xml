@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App -->
+    <string name="app_name">Shake List</string>
+
+    <!-- Common -->
+    <string name="back">Back</string>
+    <string name="add">Add</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="undo">Undo</string>
+    <string name="done_label">Done</string>
+
+    <!-- Home -->
+    <string name="home_title">Shake List</string>
+    <string name="home_manage_categories">Manage categories and tasks</string>
+    <string name="home_shuffle_from_category">Shuffle task from category</string>
+
+    <!-- Options -->
+    <string name="options_title">Options</string>
+    <string name="options_shake_sensitivity_title">Shake sensitivity</string>
+    <string name="options_shake_threshold">Threshold: %1$s</string>
+    <string name="options_shake_hint">Lower threshold makes shakes easier to detect.</string>
+
+    <string name="options_language_title">App language</string>
+    <string name="options_language_polish">Polski</string>
+    <string name="options_language_english">English</string>
+
+    <!-- Categories -->
+    <string name="categories_title">Categories</string>
+    <string name="categories_new_label">New category</string>
+    <string name="categories_empty">No categories yet. Add your first category.</string>
+    <string name="categories_name_empty_error">Category name cannot be empty</string>
+
+    <string name="categories_delete_title">Delete category?</string>
+    <string name="categories_delete_text">This will delete the category. Tasks in this category may be deleted.</string>
+
+    <!-- Tasks -->
+    <string name="tasks_title">Tasks</string>
+    <string name="tasks_new_label">New task</string>
+    <string name="tasks_empty">No tasks in this category. Add your first task.</string>
+    <string name="tasks_content_empty_error">Task content cannot be empty</string>
+
+    <string name="tasks_restore_all">Restore all</string>
+    <string name="tasks_restored_all">All tasks restored</string>
+    <string name="tasks_restored_one">Task restored</string>
+    <string name="tasks_deleted">Task deleted</string>
+
+    <string name="cd_restore_task">Restore task</string>
+    <string name="cd_delete_task">Delete task</string>
+
+    <!-- Shuffle -->
+    <string name="shuffle_title">Shuffle</string>
+    <string name="shuffle_no_active">No active tasks to shuffle in this category.</string>
+    <string name="shuffle_try_again">Try again</string>
+    <string name="shuffle_again">Shuffle again</string>
+    <string name="shuffle_done">Done!</string>
+    <string name="shuffle_hint">Shake your phone to shuffle another task.</string>
+    <string name="select_category_title">Select category</string>
+    <string name="select_category_empty">No categories yet. Add a category to shuffle tasks.</string>
+    <!-- Notifications -->
+    <string name="options_notifications_title">Notifications</string>
+    <string name="options_notifications_daily_toggle">Daily reminder</string>
+    <string name="options_notifications_daily_desc">Sends a notification only if you haven’t completed any task today.</string>
+    <string name="options_notifications_time_label">Time</string>
+    <string name="options_notifications_pick_time">Pick time</string>
+    <string name="options_notifications_time_format">%1$02d:%2$02d</string>
+
+    <string name="notif_channel_name">Reminders</string>
+    <string name="notif_channel_desc">Notifications when no tasks were completed</string>
+    <string name="notif_title">Shake List</string>
+    <string name="notif_text">You haven’t completed any task today. Shake and pick one!</string>
+    <string name="categories_duplicate_error">This category already exists</string>
+
+</resources>

@@ -1,6 +1,9 @@
 package com.example.shake_list.viewmodel
 
 import android.app.Application
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.shake_list.data.model.Category
@@ -13,12 +16,9 @@ import kotlinx.coroutines.launch
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val repository = TaskRepository(application)
-    private val shakePreferences = ShakePreferences(application)
+    private val repository = TaskRepository(application.applicationContext)
+    private val preferences = ShakePreferences(application.applicationContext)
 
-    // -----------------------
-    // STATE FLOWS
-    // -----------------------
     private val _categories = MutableStateFlow<List<Category>>(emptyList())
     val categories: StateFlow<List<Category>> = _categories
 
@@ -28,14 +28,53 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _randomTask = MutableStateFlow<Task?>(null)
     val randomTask: StateFlow<Task?> = _randomTask
 
-    private val _currentCategoryId = MutableStateFlow<Int?>(null)
-    val currentCategoryId = _currentCategoryId
+    // -----------------------
+    // SHAKE SETTINGS
+    // -----------------------
+    val shakeThreshold = mutableFloatStateOf(preferences.getShakeThreshold())
 
-    private val _shakeThreshold = MutableStateFlow(shakePreferences.getShakeThreshold())
-    val shakeThreshold: StateFlow<Float> = _shakeThreshold
+    fun updateShakeThreshold(value: Float) {
+        shakeThreshold.value = value
+        preferences.setShakeThreshold(value)
+    }
 
     // -----------------------
-    // CATEGORY FUNCTIONS
+    // LANGUAGE SETTINGS (PL/EN) - LocaleHelper in MainActivity
+    // -----------------------
+    val appLanguageTag = mutableStateOf(normalizeLang(preferences.getAppLanguageTag()))
+
+    private fun normalizeLang(tag: String): String =
+        if (tag.lowercase() == "en") "en" else "pl"
+
+    fun updateAppLanguage(tag: String) {
+        val normalized = normalizeLang(tag)
+        if (appLanguageTag.value == normalized) return
+
+        appLanguageTag.value = normalized
+        preferences.setAppLanguageTag(normalized)
+        // Nie wywołujemy AppCompatDelegate - to robi MainActivity przez attachBaseContext + recreate()
+    }
+
+    // -----------------------
+    // NOTIFICATIONS SETTINGS
+    // -----------------------
+    val notificationsEnabled = mutableStateOf(preferences.getNotificationsEnabled())
+    val notificationHour = mutableIntStateOf(preferences.getNotificationHour())
+    val notificationMinute = mutableIntStateOf(preferences.getNotificationMinute())
+
+    fun setNotificationsEnabled(enabled: Boolean) {
+        notificationsEnabled.value = enabled
+        preferences.setNotificationsEnabled(enabled)
+    }
+
+    fun setNotificationTime(hour: Int, minute: Int) {
+        notificationHour.value = hour.coerceIn(0, 23)
+        notificationMinute.value = minute.coerceIn(0, 59)
+        preferences.setNotificationTime(notificationHour.value, notificationMinute.value)
+    }
+
+    // -----------------------
+    // CATEGORIES
     // -----------------------
     fun loadCategories() {
         viewModelScope.launch {
@@ -58,7 +97,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // -----------------------
-    // TASK FUNCTIONS
+    // TASKS
     // -----------------------
     fun loadTasks(categoryId: Int) {
         viewModelScope.launch {
@@ -68,7 +107,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun addTask(categoryId: Int, content: String) {
         viewModelScope.launch {
-            repository.insertTask(Task(categoryId = categoryId, content = content))
+            repository.insertTask(
+                Task(
+                    categoryId = categoryId,
+                    content = content,
+                    active = true,
+                    doneAt = null
+                )
+            )
             loadTasks(categoryId)
         }
     }
@@ -81,7 +127,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // -----------------------
-    // RANDOM TASK FUNCTIONS
+    // RANDOM / DONE
     // -----------------------
     fun pickRandomTask(categoryId: Int) {
         viewModelScope.launch {
@@ -89,25 +135,27 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun markRandomTaskAsInactive(categoryId: Int) {
+    fun markTaskAsDone(categoryId: Int, task: Task) {
         viewModelScope.launch {
-            _randomTask.value?.let {
-                repository.markTaskAsInactive(it)
-            }
-            pickRandomTask(categoryId)
+            repository.markTaskAsInactive(task)
             loadTasks(categoryId)
         }
     }
 
-    fun setCurrentCategory(id: Int) {
-        _currentCategoryId.value = id
+    // -----------------------
+    // RESTORE
+    // -----------------------
+    fun restoreTask(categoryId: Int, taskId: Int) {
+        viewModelScope.launch {
+            repository.markTaskAsActive(taskId)
+            loadTasks(categoryId)
+        }
     }
 
-    // -----------------------
-    // SHAKE PREFERENCES
-    // -----------------------
-    fun setShakeThreshold(threshold: Float) {
-        shakePreferences.setShakeThreshold(threshold)
-        _shakeThreshold.value = threshold
+    fun restoreAllTasks(categoryId: Int) {
+        viewModelScope.launch {
+            repository.restoreAllTasks(categoryId)
+            loadTasks(categoryId)
+        }
     }
 }

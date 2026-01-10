@@ -9,9 +9,11 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.example.shake_list.viewmodel.MainViewModel
 import androidx.navigation.NavController
+import com.example.shake_list.R
+import com.example.shake_list.viewmodel.MainViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -29,12 +31,12 @@ fun CategorySelectionScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Wybierz kategorię") },
+                title = { Text(stringResource(R.string.select_category_title)) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Wstecz"
+                            contentDescription = stringResource(R.string.back)
                         )
                     }
                 }
@@ -48,16 +50,14 @@ fun CategorySelectionScreen(
                 .padding(16.dp)
         ) {
             if (categories.isEmpty()) {
-                Text("Brak kategorii. Dodaj kategorię, aby móc losować zadania.")
+                Text(stringResource(R.string.select_category_empty))
             } else {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(categories) { category ->
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable {
-                                    onCategoryClick(category.id)
-                                }
+                                .clickable { onCategoryClick(category.id) }
                         ) {
                             Text(
                                 text = category.name,

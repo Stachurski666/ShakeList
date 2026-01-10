@@ -52,14 +52,10 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
-    // Compose
-    implementation(libs.compose.ui)
-    implementation(libs.compose.material3)
-    implementation(libs.compose.ui.tooling.preview)
-    debugImplementation(libs.compose.ui.tooling)
 
     // Lifecycle
     implementation(libs.lifecycle.viewmodel)
@@ -73,7 +69,7 @@ dependencies {
     // WorkManager
     implementation(libs.work.runtime)
 
-    // Compose BOM
+    // Compose BOM (jedno źródło wersji Compose)
     implementation(platform("androidx.compose:compose-bom:2024.02.00"))
 
     // Compose core
@@ -84,16 +80,18 @@ dependencies {
     // Material3
     implementation("androidx.compose.material3:material3")
 
+    // Ikony Compose (żeby Icons.Default.* zawsze działały)
+    implementation("androidx.compose.material:material-icons-extended")
+
     // Activity Compose
     implementation("androidx.activity:activity-compose:1.9.0")
 
     // Navigation Compose
     implementation("androidx.navigation:navigation-compose:2.7.7")
 
-    // ViewModel
+    // ViewModel Compose
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0")
 
-    // LiveData (opcjonalnie)
+    // LiveData w Compose (opcjonalnie)
     implementation("androidx.compose.runtime:runtime-livedata")
-
 }

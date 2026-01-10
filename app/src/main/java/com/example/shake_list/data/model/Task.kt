@@ -7,7 +7,13 @@ import androidx.room.PrimaryKey
 data class Task(
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
+
     val categoryId: Int,
     val content: String,
-    val active: Boolean = true
+
+    // true = może być losowane, false = wykonane / wyłączone z losowania
+    val active: Boolean = true,
+
+    // timestamp wykonania (ms), null jeśli nigdy nie oznaczone jako wykonane
+    val doneAt: Long? = null
 )

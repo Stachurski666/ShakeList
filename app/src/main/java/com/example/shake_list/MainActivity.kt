@@ -1,21 +1,28 @@
 package com.example.shake_list
 
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
 import android.hardware.Sensor
-import android.hardware.SensorEvent
-import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.os.Build
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.core.content.ContextCompat
+import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.shake_list.notifications.ReminderScheduler
+import com.example.shake_list.preferences.ShakePreferences
+import com.example.shake_list.shake.ShakeDetector
+import com.example.shake_list.util.LocaleHelper
 import com.example.shake_list.view.screens.CategoryScreen
 import com.example.shake_list.view.screens.CategorySelectionScreen
 import com.example.shake_list.view.screens.HomeScreen
@@ -24,52 +31,90 @@ import com.example.shake_list.view.screens.ShuffleTaskScreen
 import com.example.shake_list.view.screens.TaskScreen
 import com.example.shake_list.viewmodel.MainViewModel
 
-class MainActivity : ComponentActivity(), SensorEventListener {
+class MainActivity : AppCompatActivity() {
 
     private lateinit var sensorManager: SensorManager
     private var accelerometer: Sensor? = null
 
-    // Reaktywne "wstrząśnięcie", przekazywane do Compose
-    private var _shakeTrigger by mutableIntStateOf(0)
-    private val shakeTrigger: Int get() = _shakeTrigger
-
     private lateinit var viewModel: MainViewModel
+
+    private var shakeDetector: ShakeDetector? = null
+
+    private val notifPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { _ -> }
+
+    override fun attachBaseContext(newBase: Context) {
+        val prefs = ShakePreferences(newBase)
+        val wrapped = LocaleHelper.wrapContext(newBase, prefs.getAppLanguageTag())
+        super.attachBaseContext(wrapped)
+    }
+
+    fun requestNotificationsPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+
+        val granted = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.POST_NOTIFICATIONS
+        ) == PackageManager.PERMISSION_GRANTED
+
+        if (!granted) {
+            notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // --- SENSOR SETUP ---
-        sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
-        accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+        supportActionBar?.hide()
+
+        // ✅ Wyłączamy per-app language (żeby system nie spamował komunikatem)
+        // (czyścimy listę locales w AppCompat – przechodzimy na nasz LocaleHelper)
+        AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
+
+        // Auto-schedule powiadomień (jeśli włączone)
+        val prefs = ShakePreferences(applicationContext)
+        if (prefs.getNotificationsEnabled()) {
+            ReminderScheduler.scheduleDaily(
+                context = applicationContext,
+                hour = prefs.getNotificationHour(),
+                minute = prefs.getNotificationMinute()
+            )
+        }
+
         viewModel = ViewModelProvider(this)[MainViewModel::class.java]
+
+        sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
 
         setContent {
             val navController = rememberNavController()
+            val shakeTriggerState = remember { mutableIntStateOf(0) }
+
+            if (shakeDetector == null) {
+                shakeDetector = ShakeDetector(
+                    thresholdProvider = { viewModel.shakeThreshold.value },
+                    cooldownMs = 800L
+                ) {
+                    shakeTriggerState.intValue++
+                }
+            }
 
             NavHost(navController = navController, startDestination = "home") {
 
-                // EKRAN STARTOWY
                 composable("home") {
                     HomeScreen(navController = navController)
                 }
 
-                // EKRAN OPCJI
-                composable("options") {
-                    OptionsScreen(navController = navController, viewModel = viewModel)
-                }
-
-                // ZARZĄDZANIE KATEGORIAMI
                 composable("categories") {
                     CategoryScreen(
                         viewModel = viewModel,
-                        navController = navController, // Musisz to dopisać tutaj
+                        navController = navController,
                         onCategoryClick = { categoryId ->
                             navController.navigate("tasks/$categoryId")
                         }
                     )
                 }
 
-                // WYBÓR KATEGORII DO LOSOWANIA
                 composable("select_category") {
                     CategorySelectionScreen(
                         viewModel = viewModel,
@@ -80,7 +125,6 @@ class MainActivity : ComponentActivity(), SensorEventListener {
                     )
                 }
 
-                // LISTA ZADAŃ W KATEGORII
                 composable("tasks/{categoryId}") { entry ->
                     val categoryId = entry.arguments?.getString("categoryId")?.toIntOrNull() ?: 0
                     TaskScreen(
@@ -90,60 +134,38 @@ class MainActivity : ComponentActivity(), SensorEventListener {
                     )
                 }
 
-                // LOSOWANIE ZADAŃ (OBSŁUGA SHAKE)
                 composable("shuffle/{categoryId}") { entry ->
                     val categoryId = entry.arguments?.getString("categoryId")?.toIntOrNull() ?: 0
-
                     ShuffleTaskScreen(
                         viewModel = viewModel,
                         categoryId = categoryId,
-                        shakeTrigger = shakeTrigger,
+                        shakeTrigger = shakeTriggerState.intValue,
                         navController = navController
+                    )
+                }
+
+                composable("options") {
+                    OptionsScreen(
+                        viewModel = viewModel,
+                        navController = navController,
+                        onRequestNotificationPermission = { requestNotificationsPermissionIfNeeded() }
                     )
                 }
             }
         }
     }
 
-    // START nasłuchu akcelerometru
     override fun onResume() {
         super.onResume()
-        accelerometer?.also {
-            sensorManager.registerListener(
-                this,
-                it,
-                SensorManager.SENSOR_DELAY_NORMAL
-            )
+        val detector = shakeDetector
+        val accel = accelerometer
+        if (detector != null && accel != null) {
+            sensorManager.registerListener(detector, accel, SensorManager.SENSOR_DELAY_UI)
         }
     }
 
-    // STOP nasłuchu
     override fun onPause() {
         super.onPause()
-        sensorManager.unregisterListener(this)
+        shakeDetector?.let { sensorManager.unregisterListener(it) }
     }
-
-    // DETEKCJA WSTRZĄSU
-    private var lastAcceleration = 0f
-    private var currentAcceleration = 0f
-    private var shake = 0f
-
-    override fun onSensorChanged(event: SensorEvent?) {
-        if (event?.sensor?.type != Sensor.TYPE_ACCELEROMETER) return
-
-        val x = event.values[0]
-        val y = event.values[1]
-        val z = event.values[2]
-
-        lastAcceleration = currentAcceleration
-        currentAcceleration = kotlin.math.sqrt((x * x + y * y + z * z).toDouble()).toFloat()
-        val delta = currentAcceleration - lastAcceleration
-        shake = shake * 0.9f + delta
-
-        if (shake > viewModel.shakeThreshold.value) {            // ★ TUTAJ PRÓG WSTRZĄSU
-            _shakeTrigger += 1 // inkrementacja powoduje reakcję Compose
-        }
-    }
-
-    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) { }
 }
