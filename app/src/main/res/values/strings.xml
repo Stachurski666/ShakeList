@@ -70,5 +70,6 @@
     <string name="notif_title">Shake List</string>
     <string name="notif_text">Dziś jeszcze nie wykonałeś żadnego zadania. Potrząśnij i wylosuj jedno!</string>
     <string name="categories_duplicate_error">Taka kategoria już istnieje</string>
+    <string name="shuffle_all_done">Wykonano wszystkie zadania z wybranej kategorii!</string>
 
 </resources>

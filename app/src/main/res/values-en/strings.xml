@@ -71,5 +71,6 @@
     <string name="notif_title">Shake List</string>
     <string name="notif_text">You haven’t completed any task today. Shake and pick one!</string>
     <string name="categories_duplicate_error">This category already exists</string>
+    <string name="shuffle_all_done">All tasks in this category have been completed!</string>
 
 </resources>

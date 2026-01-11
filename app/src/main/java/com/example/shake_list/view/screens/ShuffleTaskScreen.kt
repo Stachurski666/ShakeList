@@ -8,6 +8,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.shake_list.R
@@ -22,10 +23,18 @@ fun ShuffleTaskScreen(
     navController: NavController
 ) {
     val randomTask by viewModel.randomTask.collectAsState()
+    val tasks by viewModel.tasks.collectAsState()
+
+    LaunchedEffect(categoryId) {
+        viewModel.loadTasks(categoryId)
+    }
 
     LaunchedEffect(categoryId, shakeTrigger) {
         viewModel.pickRandomTask(categoryId)
     }
+
+    val allDoneInCategory = tasks.isNotEmpty() && tasks.all { !it.active }
+    val emptyStyle = MaterialTheme.typography.bodyLarge
 
     Scaffold(
         topBar = {
@@ -50,9 +59,21 @@ fun ShuffleTaskScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
+            if (randomTask == null && allDoneInCategory) {
+                Text(
+                    text = stringResource(R.string.shuffle_all_done),
+                    style = emptyStyle,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                return@Column
+            }
 
             if (randomTask == null) {
-                Text(stringResource(R.string.shuffle_no_active))
+                Text(
+                    text = stringResource(R.string.shuffle_no_active),
+                    style = emptyStyle
+                )
                 Spacer(modifier = Modifier.height(16.dp))
                 Button(onClick = { viewModel.pickRandomTask(categoryId) }) {
                     Text(stringResource(R.string.shuffle_try_again))
@@ -75,17 +96,15 @@ fun ShuffleTaskScreen(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Button(
-                    onClick = {
-                        viewModel.markTaskAsDone(categoryId, randomTask!!)
-                    },
+                    onClick = { viewModel.markTaskAsDone(categoryId, randomTask!!) },
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(stringResource(R.string.shuffle_done))
                 }
-            }
 
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(stringResource(R.string.shuffle_hint))
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(stringResource(R.string.shuffle_hint))
+            }
         }
     }
 }

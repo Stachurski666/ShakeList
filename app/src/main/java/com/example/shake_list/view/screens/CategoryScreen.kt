@@ -124,6 +124,7 @@ fun CategoryScreen(
                 keyboardActions = KeyboardActions(onDone = { tryAddCategory() })
             )
 
+
             Spacer(modifier = Modifier.height(8.dp))
 
             Button(
