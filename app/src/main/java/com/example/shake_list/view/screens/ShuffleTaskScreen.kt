@@ -72,39 +72,39 @@ fun ShuffleTaskScreen(
             if (randomTask == null) {
                 Text(
                     text = stringResource(R.string.shuffle_no_active),
-                    style = emptyStyle
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                Button(onClick = { viewModel.pickRandomTask(categoryId) }) {
-                    Text(stringResource(R.string.shuffle_try_again))
-                }
-            } else {
-                Text(
-                    text = randomTask!!.content,
-                    style = MaterialTheme.typography.headlineSmall
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Button(
-                    onClick = { viewModel.pickRandomTask(categoryId) },
+                    style = emptyStyle,
+                    textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(stringResource(R.string.shuffle_again))
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Button(
-                    onClick = { viewModel.markTaskAsDone(categoryId, randomTask!!) },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(stringResource(R.string.shuffle_done))
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(stringResource(R.string.shuffle_hint))
+                )
+                return@Column
             }
+
+            // randomTask != null
+            Text(
+                text = randomTask!!.content,
+                style = MaterialTheme.typography.headlineSmall
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Button(
+                onClick = { viewModel.pickRandomTask(categoryId) },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.shuffle_again))
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Button(
+                onClick = { viewModel.markTaskAsDone(categoryId, randomTask!!) },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.shuffle_done))
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(stringResource(R.string.shuffle_hint))
         }
     }
 }
