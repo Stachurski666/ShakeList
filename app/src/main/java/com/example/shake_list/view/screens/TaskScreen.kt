@@ -6,7 +6,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material3.*
@@ -18,6 +17,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.shake_list.R
+import com.example.shake_list.view.components.SafeBackIconButton
 import com.example.shake_list.viewmodel.MainViewModel
 import kotlinx.coroutines.launch
 
@@ -65,14 +65,7 @@ fun TaskScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.tasks_title)) },
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.back)
-                        )
-                    }
-                }
+                navigationIcon = { SafeBackIconButton(navController) }
             )
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
@@ -87,7 +80,6 @@ fun TaskScreen(
             OutlinedTextField(
                 value = taskContent,
                 onValueChange = { newValue ->
-                    // ✅ limit znaków w UI
                     if (newValue.length <= MAX_TASK_LENGTH) {
                         taskContent = newValue
                     }
@@ -95,9 +87,7 @@ fun TaskScreen(
                 label = { Text(stringResource(R.string.tasks_new_label)) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                supportingText = {
-                    Text("${taskContent.length}/$MAX_TASK_LENGTH")
-                },
+                supportingText = { Text("${taskContent.length}/$MAX_TASK_LENGTH") },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { tryAddTask() })
             )
@@ -171,7 +161,6 @@ fun TaskScreen(
                                     IconButton(
                                         onClick = {
                                             val deletedContent = task.content
-
                                             viewModel.deleteTask(selectedCategoryId, task)
 
                                             scope.launch {

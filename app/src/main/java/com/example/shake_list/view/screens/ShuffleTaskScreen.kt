@@ -1,8 +1,6 @@
 package com.example.shake_list.view.screens
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -12,6 +10,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.shake_list.R
+import com.example.shake_list.view.components.SafeBackIconButton
 import com.example.shake_list.viewmodel.MainViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -25,10 +24,12 @@ fun ShuffleTaskScreen(
     val randomTask by viewModel.randomTask.collectAsState()
     val tasks by viewModel.tasks.collectAsState()
 
+    // Załaduj listę zadań w tej kategorii (żeby odróżnić "brak zadań" od "wszystkie wykonane")
     LaunchedEffect(categoryId) {
         viewModel.loadTasks(categoryId)
     }
 
+    // Losuj przy wejściu i przy shake
     LaunchedEffect(categoryId, shakeTrigger) {
         viewModel.pickRandomTask(categoryId)
     }
@@ -40,14 +41,7 @@ fun ShuffleTaskScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.shuffle_title)) },
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.back)
-                        )
-                    }
-                }
+                navigationIcon = { SafeBackIconButton(navController) }
             )
         }
     ) { padding ->
@@ -59,6 +53,8 @@ fun ShuffleTaskScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
+
+            // 1) Wszystkie zadania wykonane -> tylko komunikat
             if (randomTask == null && allDoneInCategory) {
                 Text(
                     text = stringResource(R.string.shuffle_all_done),
@@ -69,6 +65,7 @@ fun ShuffleTaskScreen(
                 return@Column
             }
 
+            // 2) Brak aktywnych -> tylko komunikat
             if (randomTask == null) {
                 Text(
                     text = stringResource(R.string.shuffle_no_active),
@@ -79,7 +76,7 @@ fun ShuffleTaskScreen(
                 return@Column
             }
 
-            // randomTask != null
+            // 3) Jest wylosowane zadanie -> normalny tryb
             Text(
                 text = randomTask!!.content,
                 style = MaterialTheme.typography.headlineSmall

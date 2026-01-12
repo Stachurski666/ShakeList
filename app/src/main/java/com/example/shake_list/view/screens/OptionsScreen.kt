@@ -3,8 +3,6 @@ package com.example.shake_list.view.screens
 import android.app.Activity
 import android.app.TimePickerDialog
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -14,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.shake_list.R
 import com.example.shake_list.notifications.ReminderScheduler
+import com.example.shake_list.view.components.SafeBackIconButton
 import com.example.shake_list.viewmodel.MainViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -37,14 +36,7 @@ fun OptionsScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.options_title)) },
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.back)
-                        )
-                    }
-                }
+                navigationIcon = { SafeBackIconButton(navController) }
             )
         }
     ) { padding ->
@@ -72,6 +64,7 @@ fun OptionsScreen(
                         onValueChange = { viewModel.updateShakeThreshold(it) },
                         valueRange = 0f..25f
                     )
+
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = stringResource(R.string.options_shake_hint),
@@ -94,7 +87,6 @@ fun OptionsScreen(
                             selected = selectedLang == "pl",
                             onClick = {
                                 viewModel.updateAppLanguage("pl")
-                                // pewne odświeżenie UI po zmianie locale
                                 activity?.recreate()
                             },
                             shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
@@ -141,7 +133,6 @@ fun OptionsScreen(
 
                                 if (enabled) {
                                     onRequestNotificationPermission()
-                                    // zaplanuj od razu
                                     ReminderScheduler.scheduleDaily(
                                         context = context,
                                         hour = viewModel.notificationHour.value,
@@ -180,7 +171,6 @@ fun OptionsScreen(
                                     context,
                                     { _, h, m ->
                                         viewModel.setNotificationTime(h, m)
-                                        // jeśli włączone, przeplanuj na nową godzinę
                                         if (viewModel.notificationsEnabled.value) {
                                             ReminderScheduler.scheduleDaily(context, h, m)
                                         }

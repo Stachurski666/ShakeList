@@ -7,7 +7,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -19,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.shake_list.R
 import com.example.shake_list.data.model.Category
+import com.example.shake_list.view.components.SafeBackIconButton
 import com.example.shake_list.viewmodel.MainViewModel
 import kotlinx.coroutines.launch
 
@@ -41,6 +41,7 @@ fun CategoryScreen(
 
     var categoryToDelete by remember { mutableStateOf<Category?>(null) }
 
+    // Teksty pobieramy w Composable
     val txtEmptyNameError = stringResource(R.string.categories_name_empty_error)
     val txtDuplicateError = stringResource(R.string.categories_duplicate_error)
 
@@ -57,7 +58,7 @@ fun CategoryScreen(
             return
         }
 
-        // ✅ blokada duplikatów (case-insensitive, po trim)
+        // Blokada duplikatów (case-insensitive, po trim)
         val newKey = normalizeName(name)
         val exists = categories.any { normalizeName(it.name) == newKey }
         if (exists) {
@@ -70,6 +71,7 @@ fun CategoryScreen(
         focusManager.clearFocus()
     }
 
+    // Dialog potwierdzenia usuwania
     categoryToDelete?.let { cat ->
         AlertDialog(
             onDismissRequest = { categoryToDelete = null },
@@ -79,10 +81,14 @@ fun CategoryScreen(
                 TextButton(onClick = {
                     viewModel.deleteCategory(cat)
                     categoryToDelete = null
-                }) { Text(stringResource(R.string.delete)) }
+                }) {
+                    Text(stringResource(R.string.delete))
+                }
             },
             dismissButton = {
-                TextButton(onClick = { categoryToDelete = null }) { Text(stringResource(R.string.cancel)) }
+                TextButton(onClick = { categoryToDelete = null }) {
+                    Text(stringResource(R.string.cancel))
+                }
             }
         )
     }
@@ -91,14 +97,7 @@ fun CategoryScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.categories_title)) },
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.back)
-                        )
-                    }
-                }
+                navigationIcon = { SafeBackIconButton(navController) }
             )
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
@@ -123,7 +122,6 @@ fun CategoryScreen(
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { tryAddCategory() })
             )
-
 
             Spacer(modifier = Modifier.height(8.dp))
 
