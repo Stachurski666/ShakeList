@@ -8,15 +8,14 @@ import com.example.shake_list.data.model.Category
 import com.example.shake_list.data.model.Task
 import java.util.Calendar
 
+// Warstwa repozytorium, która łączy logikę aplikacji z bazą (DAO) i udostępnia proste metody dla ViewModelu
 class TaskRepository(context: Context) {
 
     private val database = DatabaseModule.getDatabase(context)
     private val categoryDao: CategoryDao = database.categoryDao()
     private val taskDao: TaskDao = database.taskDao()
 
-    // -----------------------
-    // CATEGORIES
-    // -----------------------
+    //Kategorie
     suspend fun insertCategory(category: Category) {
         categoryDao.insertCategory(category)
     }
@@ -29,9 +28,7 @@ class TaskRepository(context: Context) {
         return categoryDao.getAllCategories()
     }
 
-    // -----------------------
-    // TASKS
-    // -----------------------
+    //Zadania
     suspend fun insertTask(task: Task) {
         taskDao.insertTask(task)
     }
@@ -48,18 +45,14 @@ class TaskRepository(context: Context) {
         return taskDao.getActiveTasks(categoryId)
     }
 
-    // -----------------------
-    // RANDOM TASK
-    // -----------------------
+    // Losowanie losowego zadania tylko z aktywnych
     suspend fun getRandomTask(categoryId: Int): Task? {
         val activeTasks = taskDao.getActiveTasks(categoryId)
         if (activeTasks.isEmpty()) return null
         return activeTasks.random()
     }
 
-    // -----------------------
-    // MARK TASK INACTIVE (DONE)
-    // -----------------------
+    // Oznaczenie zadania jako wykonane: - wyłącza je z losowania i zapisuje czas wykonania.
     suspend fun markTaskAsInactive(task: Task) {
         val updatedTask = task.copy(
             active = false,
@@ -68,20 +61,17 @@ class TaskRepository(context: Context) {
         taskDao.insertTask(updatedTask)
     }
 
-    // -----------------------
-    // RESTORE (ACTIVE = 1)
-    // -----------------------
+    // Przywrócenie zadania do losowania (ustawiane w DAO: active=1 i czyszczenie doneAt).
     suspend fun markTaskAsActive(taskId: Int) {
         taskDao.markTaskAsActive(taskId)
     }
 
+    // Przywrócenie wszystkich zadań w danej kategorii do losowania.
     suspend fun restoreAllTasks(categoryId: Int) {
         taskDao.restoreAllTasks(categoryId)
     }
 
-    // -----------------------
-    // NOTIFICATIONS SUPPORT
-    // -----------------------
+    // Sprawdzenie do powiadomień: czy dzisiaj wykonano jakiekolwiek zadanie (na podstawie doneAt).
     suspend fun wasAnythingDoneToday(): Boolean {
         val cal = Calendar.getInstance()
 

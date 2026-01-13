@@ -20,13 +20,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavController
 import com.example.shake_list.R
 
+// Ekran główny aplikacji, logo + dwa kafelki nawigacyjne
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(navController: NavController) {
     Scaffold(
         topBar = {
             TopAppBar(
-                // bez tytułu po lewej
+                // Bez tytułu
                 title = { },
                 actions = {
                     IconButton(onClick = { navController.navigate("options") }) {
@@ -44,10 +45,10 @@ fun HomeScreen(navController: NavController) {
                 .fillMaxSize()
                 .padding(padding)
                 .padding(horizontal = 16.dp, vertical = 12.dp)
-                .padding(top = 16.dp), // ✅ przesuwa całość w dół
+                .padding(top = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Logo
+            // Logo aplikacji
             Image(
                 painter = painterResource(R.drawable.logo),
                 contentDescription = null,
@@ -59,7 +60,7 @@ fun HomeScreen(navController: NavController) {
 
             Spacer(modifier = Modifier.height(38.dp))
 
-            // 2 kwadratowe kafelki obok siebie
+            // Dwa kwadratowe kafelki obok siebie
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -82,6 +83,7 @@ fun HomeScreen(navController: NavController) {
     }
 }
 
+// Pojedynczy kafelek na ekranie głównym (ikona + podpis + kliknięcie
 @Composable
 private fun HomeSquareCard(
     icon: ImageVector,
@@ -91,7 +93,7 @@ private fun HomeSquareCard(
 ) {
     Card(
         modifier = modifier
-            .aspectRatio(1f) // ✅ kwadrat
+            .aspectRatio(1f)
             .clickable { onClick() },
         shape = RoundedCornerShape(20.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)

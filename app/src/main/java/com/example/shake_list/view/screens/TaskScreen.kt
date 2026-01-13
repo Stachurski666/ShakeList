@@ -21,8 +21,10 @@ import com.example.shake_list.view.components.SafeBackIconButton
 import com.example.shake_list.viewmodel.MainViewModel
 import kotlinx.coroutines.launch
 
+// Limit znaków dla treści zadania (UX: brak bardzo długich wpisów).
 private const val MAX_TASK_LENGTH = 120
 
+// Ekran zarządzania zadaniami w wybranej kategorii dodawanie, usuwanie, przywracanie wykonanych
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TaskScreen(
@@ -30,24 +32,30 @@ fun TaskScreen(
     selectedCategoryId: Int,
     navController: NavController
 ) {
+    // Lista zadań dla danej kategorii z ViewModelu.
     val tasks by viewModel.tasks.collectAsState()
 
+    // Lokalny stan pola wpisywania nowego zadania.
     var taskContent by remember { mutableStateOf("") }
 
+    // Snackbar do krótkich komunikatów i akcji cofnij
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
 
+    // Teksty (lokalizacja)
     val txtEmptyTaskError = stringResource(R.string.tasks_content_empty_error)
     val txtDeleted = stringResource(R.string.tasks_deleted)
     val txtUndo = stringResource(R.string.undo)
     val txtRestoredOne = stringResource(R.string.tasks_restored_one)
     val txtRestoredAll = stringResource(R.string.tasks_restored_all)
 
+    // Przy wejściu/zmianie kategorii dociągamy zadania.
     LaunchedEffect(selectedCategoryId) {
         viewModel.loadTasks(selectedCategoryId)
     }
 
+    // Dodanie zadania z walidacją (puste po trim).
     fun tryAddTask() {
         val content = taskContent.trim()
         if (content.isBlank()) {
@@ -59,12 +67,14 @@ fun TaskScreen(
         focusManager.clearFocus()
     }
 
+    // Czy są jakieś wykonane (inactive) zadania – wtedy możliwość Przywróć wszystkie.
     val hasInactive = tasks.any { !it.active }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.tasks_title)) },
+                // Bezpieczny back (blokuje szybkie wielokrotne cofnięcia).
                 navigationIcon = { SafeBackIconButton(navController) }
             )
         },
@@ -80,6 +90,7 @@ fun TaskScreen(
             OutlinedTextField(
                 value = taskContent,
                 onValueChange = { newValue ->
+                    // Limit znaków w UI.
                     if (newValue.length <= MAX_TASK_LENGTH) {
                         taskContent = newValue
                     }
@@ -103,6 +114,7 @@ fun TaskScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
+            // Przywracanie wszystkich wykonanych zadań w kategorii.
             if (hasInactive) {
                 OutlinedButton(
                     onClick = {
@@ -119,6 +131,7 @@ fun TaskScreen(
                 Spacer(modifier = Modifier.height(12.dp))
             }
 
+            // Pusty stan lub lista zadań.
             if (tasks.isEmpty()) {
                 Text(stringResource(R.string.tasks_empty))
             } else {
@@ -136,6 +149,7 @@ fun TaskScreen(
                                         text = task.content,
                                         style = MaterialTheme.typography.bodyLarge
                                     )
+                                    // Oznaczenie wizualne zadań wykonanych.
                                     if (!task.active) {
                                         Spacer(modifier = Modifier.height(4.dp))
                                         Text(
@@ -146,6 +160,7 @@ fun TaskScreen(
                                 }
 
                                 Row {
+                                    // Przywrócenie pojedynczego zadania do losowania
                                     if (!task.active) {
                                         IconButton(onClick = {
                                             viewModel.restoreTask(selectedCategoryId, task.id)
@@ -158,6 +173,7 @@ fun TaskScreen(
                                         }
                                     }
 
+                                    // Usuwanie zadania + opcja cofnij
                                     IconButton(
                                         onClick = {
                                             val deletedContent = task.content

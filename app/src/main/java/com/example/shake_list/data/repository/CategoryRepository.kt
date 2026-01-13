@@ -1,6 +1,5 @@
 package com.example.shake_list.data.repository
 
-
 import com.example.shake_list.data.model.Category
 import com.example.shake_list.data.db.CategoryDao
 

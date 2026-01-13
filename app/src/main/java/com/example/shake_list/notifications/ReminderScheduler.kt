@@ -5,10 +5,13 @@ import androidx.work.*
 import java.util.Calendar
 import java.util.concurrent.TimeUnit
 
+// Harmonogram powiadomień: planuje lub usuwa codzienne uruchomienie WorkManagera o wybranej godzinie.
 object ReminderScheduler {
 
+    // Unikalna nazwa worka, dzięki czemu zawsze mamy tylko jedno zaplanowane przypomnienie.
     private const val UNIQUE_WORK_NAME = "daily_reminder_work"
 
+    // Planowanie jednorazowego worka na najbliższą wskazaną godzinę (potem Worker sam planuje kolejne uruchomienie).
     fun scheduleDaily(context: Context, hour: Int, minute: Int) {
         val delayMinutes = computeInitialDelayMinutes(hour, minute)
 
@@ -25,15 +28,12 @@ object ReminderScheduler {
             )
     }
 
+    // Wyłączenie przypomnień (usuwa zaplanowany work).
     fun cancel(context: Context) {
         WorkManager.getInstance(context).cancelUniqueWork(UNIQUE_WORK_NAME)
     }
 
-    /**
-     * Liczy opóźnienie do najbliższej godziny (dziś lub jutro).
-     * Używamy OneTimeWork + po wykonaniu (w Workerze) zaplanujemy następne 24h.
-     * To daje najpewniejszą kontrolę czasu.
-     */
+    // Wylicza opóźnienie do najbliższej godziny
     private fun computeInitialDelayMinutes(hour: Int, minute: Int): Long {
         val now = Calendar.getInstance()
 

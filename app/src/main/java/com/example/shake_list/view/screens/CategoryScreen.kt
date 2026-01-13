@@ -22,6 +22,7 @@ import com.example.shake_list.view.components.SafeBackIconButton
 import com.example.shake_list.viewmodel.MainViewModel
 import kotlinx.coroutines.launch
 
+// Limit znaków dla nazwy kategorii
 private const val MAX_CATEGORY_LENGTH = 30
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -31,26 +32,33 @@ fun CategoryScreen(
     navController: NavController,
     onCategoryClick: (categoryId: Int) -> Unit
 ) {
+    // Dane z ViewModelu lista kategorii.
     val categories by viewModel.categories.collectAsState()
 
+    // Lokalny stan pola tekstowego.
     var categoryName by remember { mutableStateOf("") }
 
+    // Snackbar do krótkich komunikatów (błędy walidacji).
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
 
+    // Stan dialogu potwierdzenia usuwania.
     var categoryToDelete by remember { mutableStateOf<Category?>(null) }
 
-    // Teksty pobieramy w Composable
+    // Teksty lokalizacja
     val txtEmptyNameError = stringResource(R.string.categories_name_empty_error)
     val txtDuplicateError = stringResource(R.string.categories_duplicate_error)
 
+    // Przy wejściu na ekran  lista kategorii.
     LaunchedEffect(Unit) {
         viewModel.loadCategories()
     }
 
+    // Normalizacja nazwy do porównywania (blokada duplikatów niezależnie od wielkości liter/spacji).
     fun normalizeName(s: String): String = s.trim().lowercase()
 
+    // Dodanie kategorii z walidacją pusta nazwa / duplikat.
     fun tryAddCategory() {
         val name = categoryName.trim()
         if (name.isBlank()) {
@@ -58,7 +66,6 @@ fun CategoryScreen(
             return
         }
 
-        // Blokada duplikatów (case-insensitive, po trim)
         val newKey = normalizeName(name)
         val exists = categories.any { normalizeName(it.name) == newKey }
         if (exists) {
@@ -71,7 +78,7 @@ fun CategoryScreen(
         focusManager.clearFocus()
     }
 
-    // Dialog potwierdzenia usuwania
+    // Dialog potwierdzenia usuwania kategorii.
     categoryToDelete?.let { cat ->
         AlertDialog(
             onDismissRequest = { categoryToDelete = null },
@@ -97,6 +104,7 @@ fun CategoryScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.categories_title)) },
+                // Bezpieczny back (blokuje szybkie wielokrotne cofnięcia).
                 navigationIcon = { SafeBackIconButton(navController) }
             )
         },
@@ -111,6 +119,7 @@ fun CategoryScreen(
             OutlinedTextField(
                 value = categoryName,
                 onValueChange = { newValue ->
+                    // Limit znaków w UI.
                     if (newValue.length <= MAX_CATEGORY_LENGTH) {
                         categoryName = newValue
                     }
@@ -134,6 +143,7 @@ fun CategoryScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
+            // Pusty stan lub lista kategorii.
             if (categories.isEmpty()) {
                 Text(stringResource(R.string.categories_empty))
             } else {

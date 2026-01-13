@@ -31,24 +31,31 @@ import com.example.shake_list.view.screens.ShuffleTaskScreen
 import com.example.shake_list.view.screens.TaskScreen
 import com.example.shake_list.viewmodel.MainViewModel
 
+//Aktywność aplikacji - ustawia język (z LocaleHelper), nawigację Compose,  shake i powiadomienia
 class MainActivity : AppCompatActivity() {
 
+    // akcelerometr do wykrywania potrząśnięcia
     private lateinit var sensorManager: SensorManager
     private var accelerometer: Sensor? = null
 
+    //ViewModel z logiką aplikacji
     private lateinit var viewModel: MainViewModel
 
+    // Detektor shake
     private var shakeDetector: ShakeDetector? = null
 
+    // Prośba o zgodę na powiadomienia
     private val notifPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { _ -> }
 
+    // Podmiana Contextu, aby teksty były ładowane w wybranym języku.
     override fun attachBaseContext(newBase: Context) {
         val prefs = ShakePreferences(newBase)
         val wrapped = LocaleHelper.wrapContext(newBase, prefs.getAppLanguageTag())
         super.attachBaseContext(wrapped)
     }
 
+    // Wywoływane po włączeniu powiadomień - prosi o uprawnienie na Android
     fun requestNotificationsPermissionIfNeeded() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
 
@@ -65,13 +72,12 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // Ukrywamy systemowy ActionBar, bo UI ma własne topbary w Compose.
         supportActionBar?.hide()
 
-        // ✅ Wyłączamy per-app language (żeby system nie spamował komunikatem)
-        // (czyścimy listę locales w AppCompat – przechodzimy na nasz LocaleHelper)
+        // Czyścimy (LocaleHelper, żeby uniknąć systemowych komunikatów)
         AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
 
-        // Auto-schedule powiadomień (jeśli włączone)
         val prefs = ShakePreferences(applicationContext)
         if (prefs.getNotificationsEnabled()) {
             ReminderScheduler.scheduleDaily(
@@ -81,15 +87,20 @@ class MainActivity : AppCompatActivity() {
             )
         }
 
+        // Inicjalizacja ViewModelu
         viewModel = ViewModelProvider(this)[MainViewModel::class.java]
 
+        // Inicjalizacja akcelerometru do wykrywania shake
         sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
         accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
 
         setContent {
             val navController = rememberNavController()
+
+            //Zwiększany przy każdym shake – ekran losowania reaguje na zmianę wartości
             val shakeTriggerState = remember { mutableIntStateOf(0) }
 
+            // Detektor inicjalizujemy raz
             if (shakeDetector == null) {
                 shakeDetector = ShakeDetector(
                     thresholdProvider = { viewModel.shakeThreshold.value },
@@ -99,6 +110,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
+            // Nawigacja po ekranach aplikacji
             NavHost(navController = navController, startDestination = "home") {
 
                 composable("home") {
@@ -155,6 +167,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    //listener akcelerometru, gdy aplikacja jest na pierwszym planie.
     override fun onResume() {
         super.onResume()
         val detector = shakeDetector

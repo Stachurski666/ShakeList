@@ -14,11 +14,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
+//ViewModel aplikacji (MVVM) - stan UI, logika, losowanie oraz ustawienia
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
+    // Repozytorium do operacji na bazie + preferencje do ustawień użytkownika
     private val repository = TaskRepository(application.applicationContext)
     private val preferences = ShakePreferences(application.applicationContext)
 
+    // Stan listy kategorii, zadań oraz aktualnie wylosowanego zadania
     private val _categories = MutableStateFlow<List<Category>>(emptyList())
     val categories: StateFlow<List<Category>> = _categories
 
@@ -28,9 +31,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _randomTask = MutableStateFlow<Task?>(null)
     val randomTask: StateFlow<Task?> = _randomTask
 
-    // -----------------------
-    // SHAKE SETTINGS
-    // -----------------------
+    //Czułość potrząśnięcia
     val shakeThreshold = mutableFloatStateOf(preferences.getShakeThreshold())
 
     fun updateShakeThreshold(value: Float) {
@@ -38,9 +39,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         preferences.setShakeThreshold(value)
     }
 
-    // -----------------------
-    // LANGUAGE SETTINGS (PL/EN) - LocaleHelper in MainActivity
-    // -----------------------
+    //Ustawienia języka
     val appLanguageTag = mutableStateOf(normalizeLang(preferences.getAppLanguageTag()))
 
     private fun normalizeLang(tag: String): String =
@@ -52,12 +51,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
         appLanguageTag.value = normalized
         preferences.setAppLanguageTag(normalized)
-        // Nie wywołujemy AppCompatDelegate - to robi MainActivity przez attachBaseContext + recreate()
+        // Odświeżenie UI po zmianie języka - activity.recreate() w OptionsScreen.
     }
 
-    // -----------------------
-    // NOTIFICATIONS SETTINGS
-    // -----------------------
+    //Ustawienia powiadomień
     val notificationsEnabled = mutableStateOf(preferences.getNotificationsEnabled())
     val notificationHour = mutableIntStateOf(preferences.getNotificationHour())
     val notificationMinute = mutableIntStateOf(preferences.getNotificationMinute())
@@ -73,9 +70,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         preferences.setNotificationTime(notificationHour.value, notificationMinute.value)
     }
 
-    // -----------------------
-    // CATEGORIES
-    // -----------------------
+    //Kategorie
     fun loadCategories() {
         viewModelScope.launch {
             _categories.value = repository.getAllCategories()
@@ -96,9 +91,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // -----------------------
-    // TASKS
-    // -----------------------
+    //Zadania
     fun loadTasks(categoryId: Int) {
         viewModelScope.launch {
             _tasks.value = repository.getTasksByCategory(categoryId)
@@ -126,9 +119,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // -----------------------
-    // RANDOM / DONE
-    // -----------------------
+    //Losowanie/wykonanie
     fun pickRandomTask(categoryId: Int) {
         viewModelScope.launch {
             _randomTask.value = repository.getRandomTask(categoryId)
@@ -142,9 +133,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // -----------------------
-    // RESTORE
-    // -----------------------
+    //Przywracanie zadań do losowania
     fun restoreTask(categoryId: Int, taskId: Int) {
         viewModelScope.launch {
             repository.markTaskAsActive(taskId)

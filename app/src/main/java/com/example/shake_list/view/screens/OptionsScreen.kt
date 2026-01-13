@@ -15,6 +15,7 @@ import com.example.shake_list.notifications.ReminderScheduler
 import com.example.shake_list.view.components.SafeBackIconButton
 import com.example.shake_list.viewmodel.MainViewModel
 
+// Ekran ustawień - czułość potrząśnięcia, język aplikacji oraz powiadomienia
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OptionsScreen(
@@ -25,8 +26,9 @@ fun OptionsScreen(
     val context = LocalContext.current
     val activity = context as? Activity
 
+    // Dane z ViewModelu - stany ustawień
     val threshold = viewModel.shakeThreshold.value
-    val selectedLang = viewModel.appLanguageTag.value // "pl" or "en"
+    val selectedLang = viewModel.appLanguageTag.value
 
     val notifEnabled = viewModel.notificationsEnabled.value
     val notifHour = viewModel.notificationHour.value
@@ -36,6 +38,7 @@ fun OptionsScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.options_title)) },
+                // Bezpieczne cofnięcie
                 navigationIcon = { SafeBackIconButton(navController) }
             )
         }
@@ -48,7 +51,7 @@ fun OptionsScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
 
-            // --- Shake ---
+            //Czułość potrząśnięcia
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
@@ -73,7 +76,7 @@ fun OptionsScreen(
                 }
             }
 
-            // --- Language ---
+            //Język aplikacji
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
@@ -82,6 +85,7 @@ fun OptionsScreen(
                     )
                     Spacer(modifier = Modifier.height(12.dp))
 
+                    // Zmiana języka zapisuje preferencję i odświeża Activity (LocaleHelper w attachBaseContext()).
                     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                         SegmentedButton(
                             selected = selectedLang == "pl",
@@ -106,7 +110,7 @@ fun OptionsScreen(
                 }
             }
 
-            // --- Notifications ---
+            //Powiadomienia
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
@@ -121,6 +125,7 @@ fun OptionsScreen(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
+                    // Włącz/wyłącz powiadomienia + planowanie/wyłączenie WorkManagera.
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
@@ -132,13 +137,16 @@ fun OptionsScreen(
                                 viewModel.setNotificationsEnabled(enabled)
 
                                 if (enabled) {
+                                    // Android 13+ zgoda na powiadomienia.
                                     onRequestNotificationPermission()
+                                    // Zaplanuj przypomnienie na wybraną godzinę.
                                     ReminderScheduler.scheduleDaily(
                                         context = context,
                                         hour = viewModel.notificationHour.value,
                                         minute = viewModel.notificationMinute.value
                                     )
                                 } else {
+                                    // Wyłącz przypomnienia
                                     ReminderScheduler.cancel(context)
                                 }
                             }
@@ -147,6 +155,7 @@ fun OptionsScreen(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
+                    // Wybór godziny przypomnienia - TimePicker
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
@@ -171,6 +180,7 @@ fun OptionsScreen(
                                     context,
                                     { _, h, m ->
                                         viewModel.setNotificationTime(h, m)
+                                        // Po zmianie godziny przeplanuj przypomnienie
                                         if (viewModel.notificationsEnabled.value) {
                                             ReminderScheduler.scheduleDaily(context, h, m)
                                         }

@@ -10,10 +10,6 @@ data class Task(
 
     val categoryId: Int,
     val content: String,
-
-    // true = może być losowane, false = wykonane / wyłączone z losowania
     val active: Boolean = true,
-
-    // timestamp wykonania (ms), null jeśli nigdy nie oznaczone jako wykonane
     val doneAt: Long? = null
 )

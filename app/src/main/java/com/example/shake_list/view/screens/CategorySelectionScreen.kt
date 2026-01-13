@@ -14,6 +14,7 @@ import com.example.shake_list.R
 import com.example.shake_list.view.components.SafeBackIconButton
 import com.example.shake_list.viewmodel.MainViewModel
 
+// Ekran wyboru kategorii do losowania zadania.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategorySelectionScreen(
@@ -21,8 +22,10 @@ fun CategorySelectionScreen(
     onCategoryClick: (categoryId: Int) -> Unit,
     navController: NavController
 ) {
+    // Lista kategorii z ViewModelu.
     val categories by viewModel.categories.collectAsState()
 
+    // Przy wejściu na ekran pobieramy kategorie.
     LaunchedEffect(Unit) {
         viewModel.loadCategories()
     }
@@ -31,6 +34,7 @@ fun CategorySelectionScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.select_category_title)) },
+                // Bezpieczny back (blokuje szybkie wielokrotne cofnięcia).
                 navigationIcon = { SafeBackIconButton(navController) }
             )
         }
@@ -41,6 +45,7 @@ fun CategorySelectionScreen(
                 .padding(padding)
                 .padding(16.dp)
         ) {
+            // Pusty stan lub lista kategorii do wyboru.
             if (categories.isEmpty()) {
                 Text(stringResource(R.string.select_category_empty))
             } else {

@@ -5,28 +5,26 @@ import android.content.SharedPreferences
 import java.util.Calendar
 import java.util.Locale
 
+// Warstwa preferencji: przechowuje ustawienia aplikacji (shake, język, powiadomienia)
 class ShakePreferences(context: Context) {
 
     private val prefs: SharedPreferences =
         context.getSharedPreferences("shake_prefs", Context.MODE_PRIVATE)
 
     companion object {
-        // Shake
+        // Ustawienia czułości potrząśnięcia
         const val KEY_SHAKE_THRESHOLD = "shake_threshold"
         const val DEFAULT_SHAKE_THRESHOLD = 12f
 
-        // Language
-        const val KEY_APP_LANGUAGE = "app_language" // "pl" or "en"
+        // Język aplikacji
+        const val KEY_APP_LANGUAGE = "app_language"
 
-        // Notifications
+        // Ustawienia powiadomień (włączone + godzina).
         const val KEY_NOTIF_ENABLED = "notif_enabled"
         const val KEY_NOTIF_HOUR = "notif_hour"
         const val KEY_NOTIF_MINUTE = "notif_minute"
     }
 
-    // -----------------------
-    // Shake threshold
-    // -----------------------
     fun getShakeThreshold(): Float {
         return prefs.getFloat(KEY_SHAKE_THRESHOLD, DEFAULT_SHAKE_THRESHOLD)
     }
@@ -35,9 +33,7 @@ class ShakePreferences(context: Context) {
         prefs.edit().putFloat(KEY_SHAKE_THRESHOLD, threshold).apply()
     }
 
-    // -----------------------
-    // App language (PL/EN)
-    // -----------------------
+    // Domyślnie dopasuj język do systemu
     private fun defaultLanguageTag(): String {
         return if (Locale.getDefault().language.lowercase() == "en") "en" else "pl"
     }
@@ -51,9 +47,6 @@ class ShakePreferences(context: Context) {
         prefs.edit().putString(KEY_APP_LANGUAGE, normalized).apply()
     }
 
-    // -----------------------
-    // Notifications
-    // -----------------------
     fun getNotificationsEnabled(): Boolean {
         return prefs.getBoolean(KEY_NOTIF_ENABLED, false)
     }
@@ -62,8 +55,8 @@ class ShakePreferences(context: Context) {
         prefs.edit().putBoolean(KEY_NOTIF_ENABLED, enabled).apply()
     }
 
+    // Domyślna godzina przypomnienia.
     private fun defaultHour(): Int {
-        // Domyślnie 20:00
         return 20
     }
 

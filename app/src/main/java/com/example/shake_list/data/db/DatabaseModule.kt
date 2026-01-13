@@ -5,18 +5,19 @@ import androidx.room.Room
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
+// Singleton odpowiedzialny za tworzenie i udostępnianie instancji bazy Room w całej aplikacji.
 object DatabaseModule {
 
     private const val DB_NAME = "app_database"
 
-    // Migracja: dodajemy kolumnę doneAt do tabeli tasks
+    // Migracja schematu bazy 1 do 2 (dodanie kolumny doneAt do tabeli tasks).
     private val MIGRATION_1_2 = object : Migration(1, 2) {
         override fun migrate(db: SupportSQLiteDatabase) {
-            // doneAt: Long? => INTEGER, NULL allowed
             db.execSQL("ALTER TABLE tasks ADD COLUMN doneAt INTEGER")
         }
     }
 
+    // Przechowywana instancja bazy (lazy-init, thread-safe).
     @Volatile
     private var INSTANCE: AppDatabase? = null
 

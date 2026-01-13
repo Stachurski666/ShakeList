@@ -13,6 +13,7 @@ import com.example.shake_list.R
 import com.example.shake_list.view.components.SafeBackIconButton
 import com.example.shake_list.viewmodel.MainViewModel
 
+// Ekran losowania pokazuje wylosowane zadanie, obsługuje shakeTrigger oraz brak aktywnych / wszystko wykonane
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShuffleTaskScreen(
@@ -21,19 +22,21 @@ fun ShuffleTaskScreen(
     shakeTrigger: Int,
     navController: NavController
 ) {
+    // Aktualnie wylosowane zadanie (null - brak aktywnych do losowania).
     val randomTask by viewModel.randomTask.collectAsState()
     val tasks by viewModel.tasks.collectAsState()
 
-    // Załaduj listę zadań w tej kategorii (żeby odróżnić "brak zadań" od "wszystkie wykonane")
+    // Przy wejściu na ekran pobieramy listę zadań danej kategorii.
     LaunchedEffect(categoryId) {
         viewModel.loadTasks(categoryId)
     }
 
-    // Losuj przy wejściu i przy shake
+    // Losowanie wykonuje się przy wejściu oraz przy zmianie shakeTrigger
     LaunchedEffect(categoryId, shakeTrigger) {
         viewModel.pickRandomTask(categoryId)
     }
 
+    // True jeśli w kategorii są zadania, ale wszystkie są oznaczone jako wykonane (active=false).
     val allDoneInCategory = tasks.isNotEmpty() && tasks.all { !it.active }
     val emptyStyle = MaterialTheme.typography.bodyLarge
 
@@ -41,6 +44,7 @@ fun ShuffleTaskScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.shuffle_title)) },
+                // Bezpieczny back (blokuje szybkie wielokrotne cofnięcia).
                 navigationIcon = { SafeBackIconButton(navController) }
             )
         }
@@ -54,7 +58,7 @@ fun ShuffleTaskScreen(
             verticalArrangement = Arrangement.Center
         ) {
 
-            // 1) Wszystkie zadania wykonane -> tylko komunikat
+            // Gdy wszystkie zadania w kategorii są wykonane
             if (randomTask == null && allDoneInCategory) {
                 Text(
                     text = stringResource(R.string.shuffle_all_done),
@@ -65,7 +69,7 @@ fun ShuffleTaskScreen(
                 return@Column
             }
 
-            // 2) Brak aktywnych -> tylko komunikat
+            // Gdy brak aktywnych zadań do losowania
             if (randomTask == null) {
                 Text(
                     text = stringResource(R.string.shuffle_no_active),
@@ -76,7 +80,7 @@ fun ShuffleTaskScreen(
                 return@Column
             }
 
-            // 3) Jest wylosowane zadanie -> normalny tryb
+            // Gdy jest wylosowane zadanie –  treść i akcje.
             Text(
                 text = randomTask!!.content,
                 style = MaterialTheme.typography.headlineSmall
@@ -84,6 +88,7 @@ fun ShuffleTaskScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
+            // Losowanie kolejnego zadania przyciskiem
             Button(
                 onClick = { viewModel.pickRandomTask(categoryId) },
                 modifier = Modifier.fillMaxWidth()
@@ -93,6 +98,7 @@ fun ShuffleTaskScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
+            // Oznaczenie zadania jako wykonane
             Button(
                 onClick = { viewModel.markTaskAsDone(categoryId, randomTask!!) },
                 modifier = Modifier.fillMaxWidth()

@@ -14,12 +14,14 @@ import com.example.shake_list.R
 import com.example.shake_list.data.repository.TaskRepository
 import com.example.shake_list.preferences.ShakePreferences
 
+// Worker uruchamiany z WorkManagera: sprawdza warunek czy dziś wykonano zadanie i moze wysłać powiadmienie
 class ReminderWorker(
     appContext: Context,
     params: WorkerParameters
 ) : CoroutineWorker(appContext, params) {
 
     companion object {
+        // Id kanału powiadomień (Android 8+)
         const val CHANNEL_ID = "shake_list_reminders"
         const val NOTIFICATION_ID = 1001
     }
@@ -27,8 +29,10 @@ class ReminderWorker(
     override suspend fun doWork(): Result {
         val prefs = ShakePreferences(applicationContext)
 
+        // Jeśli użytkownik wyłączył przypomnienia nic sie nie dzieje
         if (!prefs.getNotificationsEnabled()) return Result.success()
 
+        // Warunek: powiadom tylko wtedy, gdy dziś nie wykonano żadnego zadania
         val repo = TaskRepository(applicationContext)
         val doneToday = repo.wasAnythingDoneToday()
         if (doneToday) return Result.success()
@@ -37,6 +41,7 @@ class ReminderWorker(
         return Result.success()
     }
 
+    // Buduje i wyświetla powiadomienie, które po kliknięciu otwiera aplikację
     private fun showNotification() {
         val nm = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         createChannelIfNeeded(nm)
@@ -68,6 +73,7 @@ class ReminderWorker(
         nm.notify(NOTIFICATION_ID, notification)
     }
 
+    // Tworzy kanał powiadomień wymagany na Android 8+
     private fun createChannelIfNeeded(nm: NotificationManager) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
 

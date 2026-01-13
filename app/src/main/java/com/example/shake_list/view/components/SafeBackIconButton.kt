@@ -22,7 +22,7 @@ fun SafeBackIconButton(
     var locked by remember { mutableStateOf(false) }
     LaunchedEffect(locked) {
         if (locked) {
-            delay(300) // debounce
+            delay(300)
             locked = false
         }
     }
@@ -33,11 +33,9 @@ fun SafeBackIconButton(
             if (locked) return@IconButton
             locked = true
 
-            // Jeśli już jesteśmy na home (np. po pierwszym pop), nie popuj dalej
             val currentRoute = navController.currentBackStackEntry?.destination?.route
             if (currentRoute == homeRoute) return@IconButton
 
-            // Popuj bezpiecznie; jak się nie da - zamknij Activity (zamiast czarnego ekranu)
             val popped = navController.popBackStack()
             if (!popped) {
                 activity?.finish()

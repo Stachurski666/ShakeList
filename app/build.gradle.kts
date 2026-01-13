@@ -1,4 +1,5 @@
 plugins {
+    //pluginy aplikacja Android + Kotlin + kapt (Room) + Compose
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     id("org.jetbrains.kotlin.kapt")
@@ -6,13 +7,16 @@ plugins {
 }
 
 android {
+    // Identyfikacja pakietu w kodzie  i SDK
     namespace = "com.example.shake_list"
     compileSdk {
         version = release(36)
     }
 
     defaultConfig {
+        // Id aplikacji używany przy instalacji na urządzeniu
         applicationId = "com.example.shake_list"
+        // Minimalna wersja Androida wymagana do uruchomienia
         minSdk = 26
         targetSdk = 36
         versionCode = 1
@@ -31,6 +35,7 @@ android {
         }
     }
 
+    // Komplator
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.14"
     }
@@ -39,6 +44,7 @@ android {
         compose = true
     }
 
+    // Ustawienia kompilacji Java/Kotlin
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -49,15 +55,17 @@ android {
 }
 
 dependencies {
+    // Podstawy AndroidX + Material
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
 
+    // Testy
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 
-    // Lifecycle
+    // Lifecycle / MVVM
     implementation(libs.lifecycle.viewmodel)
     implementation(libs.lifecycle.livedata)
 
@@ -66,32 +74,22 @@ dependencies {
     implementation(libs.room.ktx)
     kapt(libs.room.compiler)
 
-    // WorkManager
+    // WorkManager (powiadomienia cykliczne/planowanie zadań)
     implementation(libs.work.runtime)
 
-    // Compose BOM (jedno źródło wersji Compose)
+    // Compose BOM jako spójne źródło wersji bibliotek Compose
     implementation(platform("androidx.compose:compose-bom:2024.02.00"))
 
-    // Compose core
+    // Compose UI + tooling
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
     debugImplementation("androidx.compose.ui:ui-tooling")
 
-    // Material3
+    // Material3 + ikony + Compose Activity + nawigacja + ViewModel w Compose.
     implementation("androidx.compose.material3:material3")
-
-    // Ikony Compose (żeby Icons.Default.* zawsze działały)
     implementation("androidx.compose.material:material-icons-extended")
-
-    // Activity Compose
     implementation("androidx.activity:activity-compose:1.9.0")
-
-    // Navigation Compose
     implementation("androidx.navigation:navigation-compose:2.7.7")
-
-    // ViewModel Compose
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0")
-
-    // LiveData w Compose (opcjonalnie)
     implementation("androidx.compose.runtime:runtime-livedata")
 }
